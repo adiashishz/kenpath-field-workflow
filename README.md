@@ -18,6 +18,8 @@ Open http://localhost:3000. Select a role and use the example password `Anchal-D
 
 ## Reviewer walkthrough
 
+The interface puts Hindi first and shows English labels in parentheses. Type names, document details and review notes in Hindi, Hinglish or English. For example, use `Pension` and `The pension slip is blurry`.
+
 1. Enter as **आरटीपीएस काउंटर**. Open **नया आवेदन दर्ज करें**, enter a fictional case and describe its evidence. At intake, choose **सुझाव देखें** for a review prompt.
 2. Return a case with a reason, correct its details and resubmit. The case returns to intake. The timeline keeps the previous and corrected declarations.
 3. Forward the case to local verification. Choose **उस भूमिका से प्रवेश करें** and sign in as **हल्का कर्मचारी**. Review the case, check the suggested field question and record the actual findings.
@@ -35,7 +37,7 @@ Bihar ServicePlus lists RO-level income certificate issuance and example enclosu
 
 ## Assistance and officer control
 
-The local assistant uses a small multinomial naïve Bayes classifier trained on bundled Hindi phrases to select a question about document clarity, income periods, seasonal agriculture or multiple income sources. Intake pairs it with declared facts. Field staff get a verification prompt. Decision review shows the declaration alongside the latest recorded field report. Correction review surfaces the latest return reason. Summaries and stage prompts use templates. The classifier has a small vocabulary and can select an irrelevant question.
+The local assistant uses a small multinomial naïve Bayes classifier trained on bundled Hindi phrases and common English and Hinglish terms to select a question about document clarity, income periods, seasonal agriculture or multiple income sources. Intake pairs it with declared facts. Field staff get a verification prompt. Decision review shows the declaration alongside the latest recorded field report. Correction review surfaces the latest return reason. Summaries and stage prompts use templates. The classifier has a small vocabulary and can select an irrelevant question.
 
 An optional chat-completions-compatible service can generate Hindi review notes from the declaration, evidence description and history. Set `AI_BASE_URL` (including any version prefix), `AI_MODEL`, and, if needed, `AI_API_KEY` on the server. Case notes are sent to that provider only when configured and a user asks for assistance. Errors and timeouts fall back to the local aide. The UI labels the active mode. Each worker enters their own reason and explicitly submits an action. The assistance endpoint has no database write path.
 

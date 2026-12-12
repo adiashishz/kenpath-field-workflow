@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { requireRole, db } from "../lib/db";
-import { stages, daysOld, date, ref, owner, type Case } from "../lib/domain";
+import {
+  stages,
+  daysOld,
+  date,
+  ref,
+  owner,
+  circleLabel,
+  type Case,
+} from "../lib/domain";
 import { Header } from "./shared";
 export default async function Home({
   searchParams,
@@ -15,14 +23,14 @@ export default async function Home({
   const pending = rows.filter((c) => owner[c.stage]),
     mine = pending.filter((c) => owner[c.stage] === role);
   const tabs = [
-    ["mine", "मेरे आवेदन", mine],
-    ["all", "सभी लंबित", pending],
-    ["closed", "निर्णय हो चुके", rows.filter((c) => !owner[c.stage])],
+    ["mine", "मेरे आवेदन (My applications)", mine],
+    ["all", "सभी लंबित (All pending)", pending],
+    ["closed", "निर्णय हो चुके (Closed)", rows.filter((c) => !owner[c.stage])],
   ] as const;
   const active = tabs.find((t) => t[0] === p.view) ?? tabs[0];
   const query = p.q?.trim().toLocaleLowerCase() ?? "";
   const list = active[2].filter((c) =>
-    [c.applicant, c.circle, ref(c.id)]
+    [c.applicant, circleLabel(c.circle), ref(c.id)]
       .join(" ")
       .toLocaleLowerCase()
       .includes(query),
@@ -33,21 +41,23 @@ export default async function Home({
       <main>
         <div className="heading">
           <div>
-            <div className="eyebrow">कार्यकक्ष / आय प्रमाणपत्र</div>
-            <h1>आवेदन पंजी</h1>
+            <div className="eyebrow">
+              कार्यकक्ष / आय प्रमाणपत्र (Workspace / Income certificate)
+            </div>
+            <h1>आवेदन पंजी (Application register)</h1>
           </div>
           {role === "counter" && (
             <Link className="button" href="/new">
-              नया आवेदन दर्ज करें
+              नया आवेदन दर्ज करें (New application)
             </Link>
           )}
         </div>
         <div className="stats">
           {[
-            ["कुल लंबित", pending.length],
-            ["मेरी जाँच के लिए", mine.length],
+            ["कुल लंबित (Total pending)", pending.length],
+            ["मेरी जाँच के लिए (Assigned to me)", mine.length],
             [
-              "सुधार के लिए लौटाए गए",
+              "सुधार के लिए लौटाए गए (Returned for correction)",
               pending.filter((c) => c.stage === "returned").length,
             ],
           ].map(([s, n]) => (
@@ -60,18 +70,20 @@ export default async function Home({
         <section className="panel register">
           <div className="listhead">
             <div>
-              <h2>कार्य सूची</h2>
-              <p>पहले प्राप्त हुए आवेदन ऊपर दिखाए गए हैं।</p>
+              <h2>कार्य सूची (Work queue)</h2>
+              <p>
+                पहले प्राप्त हुए आवेदन ऊपर दिखाए गए हैं। (Oldest applications first.)
+              </p>
             </div>
             <form className="search">
               <input type="hidden" name="view" value={active[0]} />
               <input
-                aria-label="नाम, अंचल या आवेदन क्रमांक"
-                placeholder="नाम, अंचल या क्रमांक"
+                aria-label="नाम, अंचल या आवेदन क्रमांक (Name, circle or application ID)"
+                placeholder="नाम, अंचल या क्रमांक (Name, circle or ID)"
                 name="q"
                 defaultValue={query}
               />
-              <button className="secondary">खोजें</button>
+              <button className="secondary">खोजें (Search)</button>
             </form>
           </div>
           <nav className="tabs">
@@ -90,14 +102,14 @@ export default async function Home({
               <Link className="row" href={"/case/" + c.id} key={c.id}>
                 <div>
                   <small>
-                    {ref(c.id)} · {c.circle}
+                    {ref(c.id)} · {circleLabel(c.circle)}
                   </small>
                   <b>{c.applicant}</b>
                 </div>
                 <span className={"pill " + c.stage}>{stages[c.stage]}</span>
                 <span className="age">
                   {owner[c.stage]
-                    ? daysOld(c.received) + " दिन से लंबित"
+                    ? `${daysOld(c.received)} दिन से लंबित (Pending ${daysOld(c.received)}d)`
                     : date(c.received)}
                 </span>
               </Link>
@@ -105,8 +117,8 @@ export default async function Home({
             {!list.length && (
               <p className="empty">
                 {query
-                  ? "खोज से कोई आवेदन नहीं मिला।"
-                  : "इस सूची में अभी कोई आवेदन नहीं है।"}
+                  ? "खोज से कोई आवेदन नहीं मिला। (No matching applications.)"
+                  : "इस सूची में अभी कोई आवेदन नहीं है। (No applications in this list.)"}
               </p>
             )}
           </div>

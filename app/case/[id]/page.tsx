@@ -4,7 +4,9 @@ import { requireRole, db } from "../../../lib/db";
 import {
   actions,
   owner,
-  roles,
+  roleLabels,
+  actorLabel,
+  circleLabel,
   stages,
   date,
   money,
@@ -16,10 +18,12 @@ import { Header, Fields } from "../../shared";
 import { Assistant } from "../../assistant";
 import { moveCase, changeRole } from "../../actions";
 const errors: Record<string, string> = {
-  note: "कारण या जाँच टिप्पणी लिखें (3 से 2000 अक्षर)।",
-  stale: "आवेदन बदल चुका है। नीचे नया विवरण जाँचकर फिर प्रयास करें।",
-  role: "इस भूमिका में यह कार्रवाई उपलब्ध नहीं है।",
-  correction: "संशोधित आवेदन का विवरण पूरा करें।",
+  note: "कारण या जाँच टिप्पणी लिखें। (Enter a reason or report, 3–2,000 characters.)",
+  stale:
+    "आवेदन बदल चुका है। नीचे नया विवरण जाँचकर फिर प्रयास करें। (This application changed. Review the latest details and try again.)",
+  role: "इस भूमिका में यह कार्रवाई उपलब्ध नहीं है। (This action is unavailable for your role.)",
+  correction:
+    "संशोधित आवेदन का विवरण पूरा करें। (Complete the corrected application details.)",
 };
 export default async function Detail({
   params,
@@ -46,12 +50,12 @@ export default async function Detail({
       <Header role={role} />
       <main>
         <Link className="back" href="/">
-          आवेदन पंजी
+          आवेदन पंजी (Application register)
         </Link>
         <div className="heading">
           <div>
             <div className="eyebrow">
-              {ref(id)} · {c.circle} अंचल
+              {ref(id)} · {circleLabel(c.circle)}
             </div>
             <h1>{c.applicant}</h1>
           </div>
@@ -59,29 +63,33 @@ export default async function Detail({
         </div>
         {msg.saved && (
           <p className="notice" role="status">
-            कार्रवाई दर्ज हो गई है।
+            कार्रवाई दर्ज हो गई है। (Action saved.)
           </p>
         )}
-        {msg.error && <p role="alert">{errors[msg.error] ?? "विवरण जाँचें।"}</p>}
+        {msg.error && (
+          <p role="alert">
+            {errors[msg.error] ?? "विवरण जाँचें। (Check the details.)"}
+          </p>
+        )}
         <div className="columns">
           <div className="stack">
             <section className="panel">
-              <h2>आवेदन का विवरण</h2>
+              <h2>आवेदन का विवरण (Application details)</h2>
               <dl>
                 <div>
-                  <dt>वार्षिक आय</dt>
+                  <dt>वार्षिक आय (Annual income)</dt>
                   <dd>{money(c.income)}</dd>
                 </div>
                 <div>
-                  <dt>आय का स्रोत</dt>
+                  <dt>आय का स्रोत (Income source)</dt>
                   <dd>{c.source}</dd>
                 </div>
                 <div>
-                  <dt>प्राप्ति की तारीख</dt>
+                  <dt>प्राप्ति की तारीख (Date received)</dt>
                   <dd>{date(c.received)}</dd>
                 </div>
               </dl>
-              <h3>संलग्नक विवरण</h3>
+              <h3>संलग्नक विवरण (Supporting documents)</h3>
               <p>{c.evidence}</p>
             </section>
             {responsible && (
@@ -94,7 +102,7 @@ export default async function Detail({
                     {c.stage === "returned" && (
                       <>
                         <p className="notice">
-                          वापसी का कारण:{" "}
+                          वापसी का कारण (Reason for return):{" "}
                           {history.find((e) => e.stage === "returned")?.note}
                         </p>
                         <Fields c={c} />
@@ -102,17 +110,17 @@ export default async function Detail({
                     )}
                     <label>
                       {c.stage === "field"
-                        ? "स्थानीय जाँच रिपोर्ट"
+                        ? "स्थानीय जाँच रिपोर्ट (Field verification report)"
                         : c.stage === "returned"
-                          ? "सुधार का विवरण"
-                          : "कार्रवाई का कारण"}
+                          ? "सुधार का विवरण (Correction details)"
+                          : "कार्रवाई का कारण (Reason for action)"}
                       <textarea
                         name="note"
                         required
                         minLength={3}
                         maxLength={2000}
                         rows={3}
-                        placeholder="देखे गए तथ्य और कार्रवाई का आधार लिखें"
+                        placeholder="देखे गए तथ्य और कार्रवाई का आधार लिखें (Describe what you checked and why)"
                       />
                     </label>
                     <div className="buttons">
@@ -132,11 +140,16 @@ export default async function Detail({
                   </form>
                 ) : (
                   <>
-                    <p>अगली कार्रवाई {roles[responsible]} के पास है।</p>
+                    <p>
+                      अगली कार्रवाई (Next action assigned to){" "}
+                      {roleLabels[responsible]}।
+                    </p>
                     <form action={changeRole}>
                       <input type="hidden" name="role" value={responsible} />
                       <input type="hidden" name="id" value={id} />
-                      <button className="secondary">उस भूमिका से प्रवेश करें</button>
+                      <button className="secondary">
+                        उस भूमिका से प्रवेश करें (Sign in as that role)
+                      </button>
                     </form>
                   </>
                 )}
@@ -148,7 +161,7 @@ export default async function Detail({
               <Assistant key={c.version} id={id} version={c.version} />
             )}
             <section className="panel">
-              <h2>आवेदन इतिहास</h2>
+              <h2>आवेदन इतिहास (Application history)</h2>
               <ol className="timeline">
                 {history.map((e) => (
                   <li key={e.id}>
@@ -161,7 +174,7 @@ export default async function Detail({
                       })}
                     </small>
                     <b>{stages[e.stage]}</b>
-                    <span>{e.actor}</span>
+                    <span>{actorLabel(e.actor)}</span>
                     <p>{e.note}</p>
                   </li>
                 ))}

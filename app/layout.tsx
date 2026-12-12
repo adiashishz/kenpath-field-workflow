@@ -10,7 +10,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <footer>
-          अंचल साथी · सारण <span>अभ्यास संस्करण · काल्पनिक आवेदन</span>
+          अंचल साथी · सारण{" "}
+          <span>
+            अभ्यास संस्करण · काल्पनिक आवेदन (Demo · fictional applications)
+          </span>
         </footer>
       </body>
     </html>

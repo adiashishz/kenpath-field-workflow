@@ -1,10 +1,10 @@
 export const stages = {
-  intake: "प्रारंभिक जाँच",
-  field: "स्थानीय सत्यापन",
-  decision: "निर्णय के लिए",
-  returned: "सुधार के लिए",
-  approved: "स्वीकृत",
-  rejected: "अस्वीकृत",
+  intake: "प्रारंभिक जाँच (Initial review)",
+  field: "स्थानीय सत्यापन (Field verification)",
+  decision: "निर्णय के लिए (Awaiting decision)",
+  returned: "सुधार के लिए (Needs correction)",
+  approved: "स्वीकृत (Approved)",
+  rejected: "अस्वीकृत (Rejected)",
 } as const;
 export type Stage = keyof typeof stages;
 export const roles = {
@@ -13,6 +13,18 @@ export const roles = {
   officer: "राजस्व अधिकारी",
 } as const;
 export type Role = keyof typeof roles;
+export const roleLabels: Record<Role, string> = {
+  counter: "आरटीपीएस काउंटर (RTPS counter)",
+  field: "हल्का कर्मचारी (Field worker)",
+  officer: "राजस्व अधिकारी (Revenue officer)",
+};
+export function actorLabel(actor: string) {
+  const role = (Object.keys(roles) as Role[]).find(
+    (key) => roles[key] === actor,
+  );
+  return role ? roleLabels[role] : actor;
+}
+
 export const owner: Partial<Record<Stage, Role>> = {
   intake: "counter",
   returned: "counter",
@@ -20,14 +32,20 @@ export const owner: Partial<Record<Stage, Role>> = {
   decision: "officer",
 };
 export const actions: Record<Stage, Partial<Record<Stage, string>>> = {
-  intake: { field: "सत्यापन के लिए भेजें", returned: "सुधार के लिए लौटाएँ" },
-  field: { decision: "जाँच रिपोर्ट भेजें", returned: "सुधार के लिए लौटाएँ" },
-  decision: {
-    approved: "स्वीकृत करें",
-    rejected: "अस्वीकृत करें",
-    returned: "सुधार के लिए लौटाएँ",
+  intake: {
+    field: "सत्यापन के लिए भेजें (Send for verification)",
+    returned: "सुधार के लिए लौटाएँ (Return for correction)",
   },
-  returned: { intake: "सुधार दर्ज करके फिर भेजें" },
+  field: {
+    decision: "जाँच रिपोर्ट भेजें (Submit field report)",
+    returned: "सुधार के लिए लौटाएँ (Return for correction)",
+  },
+  decision: {
+    approved: "स्वीकृत करें (Approve)",
+    rejected: "अस्वीकृत करें (Reject)",
+    returned: "सुधार के लिए लौटाएँ (Return for correction)",
+  },
+  returned: { intake: "सुधार दर्ज करके फिर भेजें (Save corrections and resubmit)" },
   approved: {},
   rejected: {},
 };
@@ -49,28 +67,33 @@ export type Event = {
   note: string;
   at: Date;
 };
-export const circles = [
-  "अमनौर",
-  "बनियापुर",
-  "छपरा सदर",
-  "दरियापुर",
-  "दिघवारा",
-  "एकमा",
-  "गरखा",
-  "इसुआपुर",
-  "जलालपुर",
-  "लहलादपुर",
-  "मकेर",
-  "मांझी",
-  "मढ़ौरा",
-  "मशरक",
-  "नगरा",
-  "पानापुर",
-  "परसा",
-  "रिविलगंज",
-  "सोनपुर",
-  "तरैया",
-];
+const circleNames = new Map([
+  ["अमनौर", "Amnour"],
+  ["बनियापुर", "Baniyapur"],
+  ["छपरा सदर", "Chapra Sadar"],
+  ["दरियापुर", "Dariyapur"],
+  ["दिघवारा", "Dighwara"],
+  ["एकमा", "Ekma"],
+  ["गरखा", "Garkha"],
+  ["इसुआपुर", "Isuapur"],
+  ["जलालपुर", "Jalalpur"],
+  ["लहलादपुर", "Lahladpur"],
+  ["मकेर", "Maker"],
+  ["मांझी", "Manjhi"],
+  ["मढ़ौरा", "Marhaura"],
+  ["मशरक", "Mashrakh"],
+  ["नगरा", "Nagra"],
+  ["पानापुर", "Panapur"],
+  ["परसा", "Parsa"],
+  ["रिविलगंज", "Rivilganj"],
+  ["सोनपुर", "Sonpur"],
+  ["तरैया", "Taraiya"],
+]);
+export const circles = [...circleNames.keys()];
+export function circleLabel(circle: string) {
+  const english = circleNames.get(circle);
+  return english ? `${circle} (${english})` : circle;
+}
 export const ref = (id: number) => "SRN-" + String(id).padStart(4, "0");
 export const date = (d: Date) =>
   new Intl.DateTimeFormat("hi-IN", {

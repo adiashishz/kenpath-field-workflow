@@ -18,7 +18,9 @@ export async function POST(req: Request) {
   return Response.json(
     {
       text: generated ?? localBrief(c, rows).join("\n"),
-      mode: generated ? "भाषा मॉडल" : "स्थानीय पाठ सहायक",
+      mode: generated
+        ? "भाषा मॉडल (Language model)"
+        : "स्थानीय पाठ सहायक (Local text assistant)",
       version: c.version,
     },
     { headers: { "Cache-Control": "no-store" } },

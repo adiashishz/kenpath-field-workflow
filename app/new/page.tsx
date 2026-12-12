@@ -15,16 +15,18 @@ export default async function New({
       <Header role={role} />
       <main>
         <Link className="back" href="/">
-          आवेदन पंजी
+          आवेदन पंजी (Application register)
         </Link>
-        <h1>नया आवेदन</h1>
+        <h1>नया आवेदन (New application)</h1>
         <section className="panel">
           <form action={newCase}>
             <Fields />
             {(await searchParams).error && (
-              <p role="alert">कृपया सभी विवरण जाँचें।</p>
+              <p role="alert">
+                कृपया सभी विवरण जाँचें। (Check all application details.)
+              </p>
             )}
-            <button>आवेदन दर्ज करें</button>
+            <button>आवेदन दर्ज करें (Register application)</button>
           </form>
         </section>
       </main>
