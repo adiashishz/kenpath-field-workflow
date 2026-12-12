@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { db, endSession, requireRole, startSession } from "../lib/db";
 import {
@@ -12,6 +13,7 @@ import {
   type Role,
   type Stage,
 } from "../lib/domain";
+import { langCookie } from "../lib/lang";
 const value = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function login(f: FormData) {
   const role = value(f, "role"),
@@ -26,6 +28,14 @@ export async function login(f: FormData) {
   await startSession(role as Role);
   const next = value(f, "next");
   redirect(/^\/case\/\d+$/.test(next) ? next : "/");
+}
+export async function setLang(f: FormData) {
+  (await cookies()).set(langCookie, value(f, "lang") === "en" ? "en" : "hi", {
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.COOKIE_SECURE === "true",
+    maxAge: 31536000,
+  });
 }
 export async function logout() {
   await endSession();
@@ -66,7 +76,7 @@ export async function newCase(f: FormData) {
       source,
       evidence,
       income,
-      roles[role],
+      roles[role].hi,
       "आवेदन प्राप्त हुआ। " + evidence,
     ],
   );
@@ -114,7 +124,7 @@ export async function moveCase(f: FormData) {
         );
         await client.query(
           "INSERT INTO events(case_id,actor,stage,note) VALUES($1,$2,$3,$4)",
-          [id, roles[role], to, detail],
+          [id, roles[role].hi, to, detail],
         );
       }
     }

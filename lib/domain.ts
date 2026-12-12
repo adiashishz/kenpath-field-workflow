@@ -1,51 +1,50 @@
+export type Lang = "hi" | "en";
+export type Text = Record<Lang, string>;
+export const translator = (lang: Lang) => (hi: string, en: string) =>
+  lang === "hi" ? hi : en;
 export const stages = {
-  intake: "प्रारंभिक जाँच (Initial review)",
-  field: "स्थानीय सत्यापन (Field verification)",
-  decision: "निर्णय के लिए (Awaiting decision)",
-  returned: "सुधार के लिए (Needs correction)",
-  approved: "स्वीकृत (Approved)",
-  rejected: "अस्वीकृत (Rejected)",
+  intake: { hi: "प्रारंभिक जाँच", en: "Initial review" },
+  field: { hi: "स्थानीय सत्यापन", en: "Field verification" },
+  decision: { hi: "निर्णय के लिए", en: "Awaiting decision" },
+  returned: { hi: "सुधार के लिए", en: "Needs correction" },
+  approved: { hi: "स्वीकृत", en: "Approved" },
+  rejected: { hi: "अस्वीकृत", en: "Rejected" },
 } as const;
 export type Stage = keyof typeof stages;
 export const roles = {
-  counter: "आरटीपीएस काउंटर",
-  field: "हल्का कर्मचारी",
-  officer: "राजस्व अधिकारी",
+  counter: { hi: "आरटीपीएस काउंटर", en: "RTPS counter" },
+  field: { hi: "हल्का कर्मचारी", en: "Field worker" },
+  officer: { hi: "राजस्व अधिकारी", en: "Revenue officer" },
 } as const;
 export type Role = keyof typeof roles;
-export const roleLabels: Record<Role, string> = {
-  counter: "आरटीपीएस काउंटर (RTPS counter)",
-  field: "हल्का कर्मचारी (Field worker)",
-  officer: "राजस्व अधिकारी (Revenue officer)",
-};
-export function actorLabel(actor: string) {
-  const role = (Object.keys(roles) as Role[]).find(
-    (key) => roles[key] === actor,
-  );
-  return role ? roleLabels[role] : actor;
+// Events store the Hindi role name as the actor.
+export function actorLabel(actor: string, lang: Lang) {
+  const role = Object.values(roles).find((r) => r.hi === actor);
+  return role ? role[lang] : actor;
 }
-
 export const owner: Partial<Record<Stage, Role>> = {
   intake: "counter",
   returned: "counter",
   field: "field",
   decision: "officer",
 };
-export const actions: Record<Stage, Partial<Record<Stage, string>>> = {
+export const actions: Record<Stage, Partial<Record<Stage, Text>>> = {
   intake: {
-    field: "सत्यापन के लिए भेजें (Send for verification)",
-    returned: "सुधार के लिए लौटाएँ (Return for correction)",
+    field: { hi: "सत्यापन के लिए भेजें", en: "Send for verification" },
+    returned: { hi: "सुधार के लिए लौटाएँ", en: "Return for correction" },
   },
   field: {
-    decision: "जाँच रिपोर्ट भेजें (Submit field report)",
-    returned: "सुधार के लिए लौटाएँ (Return for correction)",
+    decision: { hi: "जाँच रिपोर्ट भेजें", en: "Submit field report" },
+    returned: { hi: "सुधार के लिए लौटाएँ", en: "Return for correction" },
   },
   decision: {
-    approved: "स्वीकृत करें (Approve)",
-    rejected: "अस्वीकृत करें (Reject)",
-    returned: "सुधार के लिए लौटाएँ (Return for correction)",
+    approved: { hi: "स्वीकृत करें", en: "Approve" },
+    rejected: { hi: "अस्वीकृत करें", en: "Reject" },
+    returned: { hi: "सुधार के लिए लौटाएँ", en: "Return for correction" },
   },
-  returned: { intake: "सुधार दर्ज करके फिर भेजें (Save corrections and resubmit)" },
+  returned: {
+    intake: { hi: "सुधार दर्ज करके फिर भेजें", en: "Save corrections and resubmit" },
+  },
   approved: {},
   rejected: {},
 };
@@ -90,20 +89,25 @@ const circleNames = new Map([
   ["तरैया", "Taraiya"],
 ]);
 export const circles = [...circleNames.keys()];
-export function circleLabel(circle: string) {
-  const english = circleNames.get(circle);
-  return english ? `${circle} (${english})` : circle;
-}
+export const circleLabel = (circle: string, lang: Lang) =>
+  lang === "en" ? (circleNames.get(circle) ?? circle) : circle;
 export const ref = (id: number) => "SRN-" + String(id).padStart(4, "0");
-export const date = (d: Date) =>
-  new Intl.DateTimeFormat("hi-IN", {
+const locale = { hi: "hi-IN", en: "en-IN" };
+export const date = (d: Date, lang: Lang) =>
+  new Intl.DateTimeFormat(locale[lang], {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "Asia/Kolkata",
   }).format(d);
-export const money = (n: number) =>
-  new Intl.NumberFormat("hi-IN", {
+export const time = (d: Date, lang: Lang) =>
+  d.toLocaleTimeString(locale[lang], {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+export const money = (n: number, lang: Lang = "hi") =>
+  new Intl.NumberFormat(locale[lang], {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,

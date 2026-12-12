@@ -1,13 +1,17 @@
 import Link from "next/link";
-import { logout } from "./actions";
+import { logout, setLang } from "./actions";
+import { getLang } from "../lib/lang";
 import {
-  roleLabels,
+  roles,
+  translator,
   circles,
   circleLabel,
   type Role,
   type Case,
 } from "../lib/domain";
-export function Header({ role }: { role?: Role }) {
+export async function Header({ role }: { role?: Role }) {
+  const lang = await getLang(),
+    t = translator(lang);
   return (
     <header>
       <div className="bar">
@@ -16,26 +20,38 @@ export function Header({ role }: { role?: Role }) {
             अ
           </span>
           <span>
-            अंचल साथी<small>सारण · बिहार (Saran, Bihar)</small>
+            अंचल साथी<small>{t("सारण · बिहार", "Saran, Bihar")}</small>
           </span>
         </Link>
-        {role && (
-          <div className="account">
-            <span>{roleLabels[role]}</span>
+        <div className="account">
+          {role && <span>{roles[role][lang]}</span>}
+          <form action={setLang}>
+            <button
+              className="quiet"
+              name="lang"
+              value={lang === "hi" ? "en" : "hi"}
+              lang={lang === "hi" ? "en" : "hi"}
+            >
+              {lang === "hi" ? "English" : "हिंदी"}
+            </button>
+          </form>
+          {role && (
             <form action={logout}>
-              <button className="quiet">साइन आउट (Sign out)</button>
+              <button className="quiet">{t("साइन आउट", "Sign out")}</button>
             </form>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );
 }
-export function Fields({ c }: { c?: Case }) {
+export async function Fields({ c }: { c?: Case }) {
+  const lang = await getLang(),
+    t = translator(lang);
   return (
     <div className="fields">
       <label>
-        आवेदक का नाम (Applicant name)
+        {t("आवेदक का नाम", "Applicant name")}
         <input
           required
           maxLength={100}
@@ -44,20 +60,20 @@ export function Fields({ c }: { c?: Case }) {
         />
       </label>
       <label>
-        अंचल (Circle)
+        {t("अंचल", "Circle")}
         <select name="circle" required defaultValue={c?.circle ?? ""}>
           <option disabled value="">
-            अंचल चुनें (Select a circle)
+            {t("अंचल चुनें", "Select a circle")}
           </option>
           {circles.map((x) => (
             <option key={x} value={x}>
-              {circleLabel(x)}
+              {circleLabel(x, lang)}
             </option>
           ))}
         </select>
       </label>
       <label>
-        आय का स्रोत (Income source)
+        {t("आय का स्रोत", "Income source")}
         <input
           required
           name="source"
@@ -66,7 +82,7 @@ export function Fields({ c }: { c?: Case }) {
         />
       </label>
       <label>
-        घोषित वार्षिक आय (Declared annual income in ₹)
+        {t("घोषित वार्षिक आय", "Declared annual income in ₹")}
         <input
           required
           type="number"
@@ -78,7 +94,7 @@ export function Fields({ c }: { c?: Case }) {
         />
       </label>
       <label className="wide">
-        संलग्नक और आय का विवरण (Supporting documents and income details)
+        {t("संलग्नक और आय का विवरण", "Supporting documents and income details")}
         <textarea
           required
           maxLength={2000}
@@ -88,8 +104,10 @@ export function Fields({ c }: { c?: Case }) {
         />
       </label>
       <p className="wide input-hint">
-        आप हिंदी, हिंग्लिश या अंग्रेज़ी में लिख सकते हैं। (You can type in Hindi, Hinglish
-        or English.)
+        {t(
+          "आप हिंदी, हिंग्लिश या अंग्रेज़ी में लिख सकते हैं।",
+          "You can type in Hindi, Hinglish or English.",
+        )}
       </p>
     </div>
   );

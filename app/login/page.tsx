@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentRole } from "../../lib/db";
-import { roleLabels } from "../../lib/domain";
+import { roles, translator } from "../../lib/domain";
+import { getLang } from "../../lib/lang";
 import { login } from "../actions";
 import { Header } from "../shared";
 export default async function Login({
@@ -8,7 +9,9 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string; next?: string; role?: string }>;
 }) {
-  const p = await searchParams;
+  const p = await searchParams,
+    lang = await getLang(),
+    t = translator(lang);
   if (await currentRole()) redirect("/");
   return (
     <>
@@ -16,40 +19,39 @@ export default async function Login({
       <main className="login">
         <div className="intro">
           <div className="eyebrow">
-            सारण जिला · आय प्रमाणपत्र (Saran district · Income certificate)
+            {t(
+              "सारण जिला · आय प्रमाणपत्र",
+              "Saran district · Income certificate",
+            )}
           </div>
-          <h1>
-            आवेदन समीक्षा
-            <br />
-            कार्यकक्ष{" "}
-            <span className="subtitle">(Application review workspace)</span>
-          </h1>
+          <h1>{t("आवेदन समीक्षा कार्यकक्ष", "Application review workspace")}</h1>
           <p>
-            आवेदन की प्रारंभिक जाँच, स्थानीय सत्यापन और अधिकारी का निर्णय एक जगह दर्ज
-            करें। (Record intake, field verification and the officer’s decision in
-            one place.)
+            {t(
+              "आवेदन की प्रारंभिक जाँच, स्थानीय सत्यापन और अधिकारी का निर्णय एक जगह दर्ज करें।",
+              "Record intake, field verification and the officer’s decision in one place.",
+            )}
           </p>
           <div className="steps">
-            {roleLabels.counter} <i /> {roleLabels.field} <i />{" "}
-            {roleLabels.officer}
+            {roles.counter[lang]} <i /> {roles.field[lang]} <i />{" "}
+            {roles.officer[lang]}
           </div>
         </div>
         <section className="panel">
-          <h2>कार्यकक्ष में प्रवेश (Workspace sign-in)</h2>
+          <h2>{t("कार्यकक्ष में प्रवेश", "Workspace sign-in")}</h2>
           <form action={login}>
             <input type="hidden" name="next" value={p.next ?? ""} />
             <label>
-              अपनी भूमिका चुनें (Select your role)
+              {t("अपनी भूमिका चुनें", "Select your role")}
               <select name="role" defaultValue={p.role ?? "counter"}>
-                {Object.entries(roleLabels).map(([k, v]) => (
+                {Object.entries(roles).map(([k, v]) => (
                   <option value={k} key={k}>
-                    {v}
+                    {v[lang]}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              पासवर्ड (Password)
+              {t("पासवर्ड", "Password")}
               <input
                 name="password"
                 type="password"
@@ -59,10 +61,10 @@ export default async function Login({
             </label>
             {p.error && (
               <p role="alert">
-                भूमिका और पासवर्ड फिर जाँचें। (Check your role and password.)
+                {t("भूमिका और पासवर्ड फिर जाँचें।", "Check your role and password.")}
               </p>
             )}
-            <button>प्रवेश करें (Sign in)</button>
+            <button>{t("प्रवेश करें", "Sign in")}</button>
           </form>
         </section>
       </main>

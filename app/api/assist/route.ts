@@ -1,6 +1,8 @@
 import { currentRole, db } from "../../../lib/db";
 import { modelBrief, localBrief } from "../../../lib/assist";
-import type { Case, Event } from "../../../lib/domain";
+import { translator, type Case, type Event } from "../../../lib/domain";
+import { incomeFlags } from "../../../lib/income";
+import { getLang } from "../../../lib/lang";
 export async function POST(req: Request) {
   if (!(await currentRole())) return Response.json({}, { status: 401 });
   const body = await req.json().catch(() => null);
@@ -14,13 +16,21 @@ export async function POST(req: Request) {
     "SELECT * FROM events WHERE case_id=$1 ORDER BY id",
     [c.id],
   );
-  const generated = await modelBrief(c, rows).catch(() => null);
+  const lang = await getLang(),
+    t = translator(lang);
+  const generated = await modelBrief(c, rows, lang, incomeFlags(c, rows)).catch(
+    (e: Error) => {
+      // Keep case details out of the log.
+      console.error("AI service failed, using local assistant:", e.message);
+      return null;
+    },
+  );
   return Response.json(
     {
-      text: generated ?? localBrief(c, rows).join("\n"),
+      brief: generated ?? localBrief(c, rows, lang),
       mode: generated
-        ? "भाषा मॉडल (Language model)"
-        : "स्थानीय पाठ सहायक (Local text assistant)",
+        ? t("भाषा मॉडल", "Language model")
+        : t("स्थानीय पाठ सहायक", "Local text assistant"),
       version: c.version,
     },
     { headers: { "Cache-Control": "no-store" } },

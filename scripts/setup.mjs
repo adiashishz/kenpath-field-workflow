@@ -23,11 +23,9 @@ try {
     CREATE TABLE IF NOT EXISTS sessions (token text PRIMARY KEY, role text NOT NULL, expires timestamptz NOT NULL);
     CREATE TABLE IF NOT EXISTS seed_runs (name text PRIMARY KEY);
   `);
-  const seeded = await db.query(
-    "INSERT INTO seed_runs VALUES ('saran-v1') ON CONFLICT DO NOTHING RETURNING name",
-  );
-  if (seeded.rowCount) {
-    const rows = [
+  // Each named batch is added once, so repeating setup keeps existing work.
+  const batches = {
+    "saran-v1": [
       [
         "सुनीता देवी",
         "गरखा",
@@ -73,7 +71,25 @@ try {
         2,
         "intake",
       ],
-    ];
+    ],
+    "saran-v2": [
+      [
+        "राजेश कुमार",
+        "परसा",
+        "वेतन",
+        "50000",
+        "वेतन पर्ची में मासिक आय 9,000 रुपये दर्ज है। स्वघोषणा में वार्षिक आय 50,000 रुपये है।",
+        7,
+        "intake",
+      ],
+    ],
+  };
+  for (const [batch, rows] of Object.entries(batches)) {
+    const seeded = await db.query(
+      "INSERT INTO seed_runs VALUES ($1) ON CONFLICT DO NOTHING RETURNING name",
+      [batch],
+    );
+    if (!seeded.rowCount) continue;
     for (const [name, circle, source, income, evidence, age, stage] of rows) {
       const {
         rows: [c],
