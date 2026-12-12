@@ -2,6 +2,8 @@
 
 A review workspace for income certificate applications in Saran district, Bihar. A counter operator, a field worker and a Revenue Officer each get a queue of pending cases, help with what to check, and a full history of every handoff. The interface is in Hindi, with an English switch on every page. All people and cases in the demo are fictional.
 
+**Live demo:** https://kenpath-field-workflow-zeta.vercel.app (password for every role: `Anchal-Demo-26`)
+
 ## The problem and who it affects
 
 Families in Bihar use an income certificate (आय प्रमाणपत्र) as proof of income for [scholarships, fee concessions and government schemes](https://biharhelp.in/bihar-income-certificate-new-process-2026/). A delayed or wrongly returned application can hold up the benefit that depends on it.
@@ -30,7 +32,7 @@ It affects applicants waiting for a certificate and the three kinds of staff who
 
 ### Try it in three minutes
 
-Every role uses the demo password `Anchal-Demo-26`. Use the button at the top right to switch to English.
+Open the [live demo](https://kenpath-field-workflow-zeta.vercel.app) and use the password `Anchal-Demo-26` for every role. Use the button at the top right to switch to English.
 
 1. Sign in as **RTPS counter** and open **राजेश कुमार**. The app has flagged that a ₹9,000 monthly payslip does not fit a declared ₹50,000 a year. Choose **Show suggestions** for what to check.
 2. Enter a reason and choose **Send for verification**, then **Sign in as that role** to continue as the field worker.
@@ -128,7 +130,7 @@ For a model on your own machine, such as one served by Ollama, use `AI_BASE_URL=
 
 ### Deploy
 
-The app runs on any Node.js host with PostgreSQL, such as Vercel with Neon. Run `npm run db:setup` once with `DATABASE_URL` pointing at the hosted database. Then set `DATABASE_URL`, `DEMO_PASSWORD`, `COOKIE_SECURE=true` and the optional `AI_` variables on the host.
+The app runs on any Node.js host with PostgreSQL, such as Vercel with Neon, which the live demo uses. Run `npm run db:setup` once with `DATABASE_URL` pointing at the hosted database. Then set `DATABASE_URL`, `DEMO_PASSWORD`, `COOKIE_SECURE=true` and the optional `AI_` variables on the host.
 
 ### Tests
 

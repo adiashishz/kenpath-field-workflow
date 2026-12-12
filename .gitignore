@@ -6,3 +6,4 @@ node_modules/
 /context.md
 test-results/
 playwright-report/
+.neon

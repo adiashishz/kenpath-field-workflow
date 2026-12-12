@@ -15,7 +15,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    1rem/1.65 "Noto Sans Devanagari",
+    1rem/1.65 var(--font),
     "Nirmala UI",
     system-ui,
     sans-serif;
@@ -81,7 +81,9 @@ footer {
   color: #ffe3ac;
   border: 1px solid #bdaa7b;
   border-radius: 10px;
-  font: 600 1.8rem/1.5 serif;
+  font:
+    600 1.8rem/1.5 var(--font),
+    serif;
 }
 .account,
 .buttons,
