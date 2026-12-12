@@ -1,0 +1,117 @@
+import Link from "next/link";
+import { requireRole, db } from "../lib/db";
+import { stages, daysOld, date, ref, owner, type Case } from "../lib/domain";
+import { Header } from "./shared";
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string; q?: string }>;
+}) {
+  const role = await requireRole(),
+    p = await searchParams;
+  const { rows } = await db.query<Case>(
+    "SELECT * FROM cases ORDER BY received,id",
+  );
+  const pending = rows.filter((c) => owner[c.stage]),
+    mine = pending.filter((c) => owner[c.stage] === role);
+  const tabs = [
+    ["mine", "मेरे आवेदन", mine],
+    ["all", "सभी लंबित", pending],
+    ["closed", "निर्णय हो चुके", rows.filter((c) => !owner[c.stage])],
+  ] as const;
+  const active = tabs.find((t) => t[0] === p.view) ?? tabs[0];
+  const query = p.q?.trim().toLocaleLowerCase() ?? "";
+  const list = active[2].filter((c) =>
+    [c.applicant, c.circle, ref(c.id)]
+      .join(" ")
+      .toLocaleLowerCase()
+      .includes(query),
+  );
+  return (
+    <>
+      <Header role={role} />
+      <main>
+        <div className="heading">
+          <div>
+            <div className="eyebrow">कार्यकक्ष / आय प्रमाणपत्र</div>
+            <h1>आवेदन पंजी</h1>
+          </div>
+          {role === "counter" && (
+            <Link className="button" href="/new">
+              नया आवेदन दर्ज करें
+            </Link>
+          )}
+        </div>
+        <div className="stats">
+          {[
+            ["कुल लंबित", pending.length],
+            ["मेरी जाँच के लिए", mine.length],
+            [
+              "सुधार के लिए लौटाए गए",
+              pending.filter((c) => c.stage === "returned").length,
+            ],
+          ].map(([s, n]) => (
+            <div key={s}>
+              <span>{s}</span>
+              <strong>{n}</strong>
+            </div>
+          ))}
+        </div>
+        <section className="panel register">
+          <div className="listhead">
+            <div>
+              <h2>कार्य सूची</h2>
+              <p>पहले प्राप्त हुए आवेदन ऊपर दिखाए गए हैं।</p>
+            </div>
+            <form className="search">
+              <input type="hidden" name="view" value={active[0]} />
+              <input
+                aria-label="नाम, अंचल या आवेदन क्रमांक"
+                placeholder="नाम, अंचल या क्रमांक"
+                name="q"
+                defaultValue={query}
+              />
+              <button className="secondary">खोजें</button>
+            </form>
+          </div>
+          <nav className="tabs">
+            {tabs.map(([v, label, data]) => (
+              <Link
+                aria-current={v === active[0] ? "page" : undefined}
+                href={"/?view=" + v}
+                key={v}
+              >
+                {label} <small>{data.length}</small>
+              </Link>
+            ))}
+          </nav>
+          <div className="caseList">
+            {list.map((c) => (
+              <Link className="row" href={"/case/" + c.id} key={c.id}>
+                <div>
+                  <small>
+                    {ref(c.id)} · {c.circle}
+                  </small>
+                  <b>{c.applicant}</b>
+                </div>
+                <span className={"pill " + c.stage}>{stages[c.stage]}</span>
+                <span className="age">
+                  {owner[c.stage]
+                    ? daysOld(c.received) + " दिन से लंबित"
+                    : date(c.received)}
+                </span>
+              </Link>
+            ))}
+            {!list.length && (
+              <p className="empty">
+                {query
+                  ? "खोज से कोई आवेदन नहीं मिला।"
+                  : "इस सूची में अभी कोई आवेदन नहीं है।"}
+              </p>
+            )}
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}
